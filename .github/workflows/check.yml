@@ -6,8 +6,6 @@ name: VPN Gate Node Check
 on:
   schedule:
     - cron: '*/30 * * * *'
-
-on:
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -64,7 +62,7 @@ jobs:
 
       - name: Run pipeline
         env:
-          CHECK_WORKER: "https://${{ secrets.DOMAIN }}/check?sstp=vpn:vpn@"
+          CHECK_WORKER: ${{ startsWith(secrets.DOMAIN, 'http') && secrets.DOMAIN || format('https://{0}/check?sstp=vpn:vpn@', secrets.DOMAIN) }}
           CHECK_CONCURRENCY: ${{ github.event.inputs.concurrency || '32' }}
           CHECK_TIMEOUT: ${{ github.event.inputs.timeout || '25' }}
           MAX_CHECK_NODES: ${{ github.event.inputs.max_nodes || '0' }}
